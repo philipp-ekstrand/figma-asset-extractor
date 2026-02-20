@@ -1,0 +1,6 @@
+node_modules/
+images/
+.claude/
+.playwright-mcp/
+*.zip
+.DS_Store

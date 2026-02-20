@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Figma Asset Extractor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".9"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" opacity=".6"/><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".6"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" opacity=".3"/></svg>
+        <span>Figma Asset Extractor</span>
+      </div>
+      <div id="token-badge" class="token-badge" title="Click to change token">
+        <span class="token-dot"></span>
+        <span id="token-label">No token</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Token modal -->
+  <div id="token-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Figma Access Token</h3>
+      <p>Generate one in Figma → Settings → Security → Personal access tokens (read-only scope).</p>
+      <input id="token-input" type="password" placeholder="figd_••••••••••••••••••••••" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="token-cancel">Cancel</button>
+        <button class="btn btn-primary" id="token-save">Save Token</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="main">
+
+    <!-- Step 1: URL input -->
+    <section class="scan-bar">
+      <div class="scan-bar-inner">
+        <div class="url-wrap">
+          <svg class="url-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <input id="url-input" type="text" placeholder="Paste Figma design URL…" autocomplete="off" spellcheck="false" />
+          <button class="clear-btn hidden" id="url-clear" title="Clear">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <button class="btn btn-primary btn-scan" id="scan-btn">
+          <span class="btn-text">Scan Design</span>
+          <span class="btn-spinner hidden"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Results area -->
+    <section class="results hidden" id="results">
+
+      <!-- Stats bar -->
+      <div class="stats-bar">
+        <div class="stats-info">
+          <span id="file-name" class="file-name"></span>
+          <span class="stats-sep">·</span>
+          <span id="stats-text" class="stats-text"></span>
+        </div>
+        <div class="stats-actions">
+          <button class="btn btn-ghost btn-sm" id="select-all">Select all</button>
+          <button class="btn btn-ghost btn-sm" id="select-none">Deselect all</button>
+        </div>
+      </div>
+
+      <!-- Photos section -->
+      <div id="photos-section" class="asset-section hidden">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            Photos
+          </h2>
+          <span id="photos-count" class="section-count"></span>
+        </div>
+        <div class="asset-grid" id="photos-grid"></div>
+      </div>
+
+      <!-- Icons section -->
+      <div id="svgs-section" class="asset-section hidden">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Icons & SVGs
+          </h2>
+          <span id="svgs-count" class="section-count"></span>
+        </div>
+        <div class="asset-grid" id="svgs-grid"></div>
+      </div>
+
+    </section>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </div>
+      <p>Paste a Figma URL above and click <strong>Scan Design</strong></p>
+    </div>
+
+    <!-- Error state -->
+    <div class="error-state hidden" id="error-state">
+      <div class="error-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <p id="error-msg"></p>
+    </div>
+
+  </main>
+
+  <!-- Download footer -->
+  <footer class="download-bar hidden" id="download-bar">
+    <div class="download-bar-inner">
+      <span id="selected-count" class="selected-count"></span>
+      <button class="btn btn-download" id="download-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="download-label">Download ZIP</span>
+        <span class="btn-spinner hidden" id="dl-spinner"></span>
+      </button>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
